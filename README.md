@@ -3,9 +3,39 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-db-subnet-group-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-db-subnet-group-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Terraform atom module that manages an AWS RDS DB subnet group, placing database
+instances (RDS, Aurora) into a chosen set of subnets.
 
-RDS DB subnet group for placing database instances in specific subnets.
+## Features
+
+- Creates an `aws_db_subnet_group` spanning the subnets you provide (requires ≥ 2 for Multi-AZ).
+- Names the subnet group from the [tf-label](https://github.com/PlatformStackPulse/tf-label) `id`, giving consistent, deterministic naming across the fleet.
+- Auto-generates a description (`DB subnet group for <id>`) that can be overridden.
+- Full tf-label context chaining (`namespace`, `environment`, `stage`, `name`, `attributes`, `tags`, …).
+- `enabled = false` toggles all resources off — the module then creates nothing and its outputs return `null`.
+- Merged tagging: tf-label tags plus any tags passed in.
+
+## Usage
+
+```hcl
+module "db_subnet_group" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-db-subnet-group-aws.git?ref=v1.0.0"
+
+  namespace = "eg"
+  stage     = "prod"
+  name      = "aurora"
+
+  # Required — at least two subnets (across AZs) for a DB subnet group
+  subnet_ids = [
+    "subnet-0aaa1111aaaa1111a",
+    "subnet-0bbb2222bbbb2222b",
+  ]
+
+  tags = {
+    Team = "platform"
+  }
+}
+```
 
 ## Module Documentation
 
@@ -67,3 +97,22 @@ RDS DB subnet group for placing database instances in specific subnets.
 | <a name="output_id"></a> [id](#output\_id) | ID of the DB subnet group |
 | <a name="output_name"></a> [name](#output\_name) | Name of the DB subnet group |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests use the Terraform test framework with a mocked AWS provider (no real
+AWS calls), asserting on plan-known values only.
+
+```bash
+# Unit tests (mock provider — no credentials required)
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+
+# Or via the Makefile
+make test-unit
+
+# Integration tests (require real AWS credentials)
+make test-integration
+```
+
+Test files live under [`tests/unit/`](tests/unit) and [`tests/integration/`](tests/integration).
