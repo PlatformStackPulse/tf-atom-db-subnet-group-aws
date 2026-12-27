@@ -25,7 +25,7 @@ instances (RDS, Aurora) into a chosen set of subnets.
 
 ```hcl
 module "db_subnet_group" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-db-subnet-group-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-db-subnet-group-aws.git?ref=v1.2.0"
 
   namespace = "eg"
   stage     = "prod"
